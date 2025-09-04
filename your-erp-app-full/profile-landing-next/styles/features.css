@@ -1,0 +1,9 @@
+/* Feature helpers: spacing, highlight variants, icon sizing */
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:900px){.features-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.features-grid{grid-template-columns:1fr}}
+.feature-card{background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);border-radius:12px;padding:20px;border:1px solid rgba(255,255,255,0.04);min-height:160px}
+.feature-card--highlight{background: linear-gradient(90deg, rgba(0,191,255,0.04), rgba(102,230,255,0.02)); border:1px solid rgba(0,191,255,0.12); box-shadow:0 18px 50px rgba(0,191,255,0.06)}
+.feature-icon{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center}
+.feature-title{font-weight:800}
+.feature-desc{color:#cccccc}

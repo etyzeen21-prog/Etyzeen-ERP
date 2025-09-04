@@ -1,3 +1,9 @@
+<<<<<<< HEAD
 # ignore server env
 /server/.env
 node_modules
+=======
+# ignore server env
+/server/.env
+node_modules
+>>>>>>> deploy-workflow

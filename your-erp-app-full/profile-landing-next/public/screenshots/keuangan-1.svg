@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#071024"/>
+      <stop offset="1" stop-color="#002b3a"/>
+    </linearGradient>
+    <style>
+      .bg{fill:url(#g)}
+      .card{fill:rgba(255,255,255,0.04);stroke:rgba(255,255,255,0.06);}
+      .title{fill:#e6fbff;font-family:Inter, system-ui, Arial; font-weight:700; font-size:28px}
+      .muted{fill:rgba(255,255,255,0.6);font-family:Inter, system-ui, Arial; font-size:14px}
+    </style>
+  </defs>
+  <rect class="bg" width="1280" height="720" rx="8"/>
+  <g transform="translate(48,48)">
+    <rect class="card" width="1184" height="624" rx="10"/>
+    <text class="title" x="28" y="46">Demo: Keuangan & Akuntansi (Placeholder)</text>
+    <rect x="28" y="78" width="420" height="140" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.03)"/>
+    <rect x="468" y="78" width="420" height="140" rx="8" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.03)"/>
+    <rect x="28" y="238" width="860" height="340" rx="8" fill="rgba(255,255,255,0.015)" stroke="rgba(255,255,255,0.02)"/>
+    <text class="muted" x="28" y="108">Laporan keuangan, buku besar, dan ringkasan transaksi ditampilkan di sini.</text>
+    <text class="muted" x="28" y="260">[Placeholder image — ganti dengan screenshot asli Anda]</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "/_app": "pages/_app.js",
+  "/api/auth/[...nextauth]": "pages/api/auth/[...nextauth].js",
+  "/api/auth/google": "pages/api/auth/google.js",
+  "/_document": "pages/_document.js",
+  "/api/contact": "pages/api/contact.js",
+  "/api/login": "pages/api/login.js",
+  "/api/signup": "pages/api/signup.js",
+  "/api/trial": "pages/api/trial.js",
+  "/404": "pages/404.html",
+  "/_error": "pages/_error.js",
+  "/signup": "pages/signup.html",
+  "/": "pages/index.html",
+  "/login": "pages/login.html"
+}
