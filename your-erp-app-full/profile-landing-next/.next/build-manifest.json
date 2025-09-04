@@ -1,36 +1,56 @@
 {
   "polyfillFiles": [
-    "static/chunks/polyfills.js"
+    "static/chunks/polyfills-78c92fac7aa8fdd8.js"
   ],
-  "devFiles": [
-    "static/chunks/react-refresh.js"
-  ],
+  "devFiles": [],
   "ampDevFiles": [],
   "lowPriorityFiles": [
-    "static/development/_buildManifest.js",
-    "static/development/_ssgManifest.js"
+    "static/TNtBu1awP-lSidPuKfBf6/_buildManifest.js",
+    "static/TNtBu1awP-lSidPuKfBf6/_ssgManifest.js"
   ],
   "rootMainFiles": [],
   "pages": {
     "/": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/index.js"
+      "static/chunks/webpack-94809756eab9d278.js",
+      "static/chunks/framework-f9926060a251d613.js",
+      "static/chunks/main-fec3fc1875615cee.js",
+      "static/chunks/172-80679b252a13c5b1.js",
+      "static/chunks/439-82ff37680b8ca617.js",
+      "static/chunks/pages/index-7ef621ee4f056b95.js"
+    ],
+    "/404": [
+      "static/chunks/webpack-94809756eab9d278.js",
+      "static/chunks/framework-f9926060a251d613.js",
+      "static/chunks/main-fec3fc1875615cee.js",
+      "static/chunks/172-80679b252a13c5b1.js",
+      "static/chunks/pages/404-43f18e8827646ace.js"
     ],
     "/_app": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/_app.js"
+      "static/chunks/webpack-94809756eab9d278.js",
+      "static/chunks/framework-f9926060a251d613.js",
+      "static/chunks/main-fec3fc1875615cee.js",
+      "static/css/60229c85a6c2224a.css",
+      "static/chunks/pages/_app-fba38f239163ee08.js"
     ],
     "/_error": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/_error.js"
+      "static/chunks/webpack-94809756eab9d278.js",
+      "static/chunks/framework-f9926060a251d613.js",
+      "static/chunks/main-fec3fc1875615cee.js",
+      "static/chunks/pages/_error-54de1933a164a1ff.js"
+    ],
+    "/login": [
+      "static/chunks/webpack-94809756eab9d278.js",
+      "static/chunks/framework-f9926060a251d613.js",
+      "static/chunks/main-fec3fc1875615cee.js",
+      "static/chunks/172-80679b252a13c5b1.js",
+      "static/chunks/pages/login-4066063f527ab123.js"
     ],
     "/signup": [
-      "static/chunks/webpack.js",
-      "static/chunks/main.js",
-      "static/chunks/pages/signup.js"
+      "static/chunks/webpack-94809756eab9d278.js",
+      "static/chunks/framework-f9926060a251d613.js",
+      "static/chunks/main-fec3fc1875615cee.js",
+      "static/chunks/172-80679b252a13c5b1.js",
+      "static/chunks/pages/signup-27b88a64ead744ea.js"
     ]
   },
   "ampFirstPages": []

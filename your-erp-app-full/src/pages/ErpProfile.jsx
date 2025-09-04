@@ -48,3 +48,25 @@ export default function ErpProfile() {
     </div>
   );
 }
+
+name: Build and deploy Next (static export)
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .   # repo root
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Deploy profile-landing
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./profile-landing
+        publish_branch: gh-pages
