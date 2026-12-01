@@ -62,15 +62,22 @@ export const themes = [
     primary: '#7b1fa2', highlight: '#e1bee7', light: '#9c27b0', dark: '#4a148c', subtle: '#4a148c'
   },
   {
-    name: 'Carbon Pulse',
-    background: '#1E130C', secondary: '#9A8478', text: '#f3e6d8', accent: '#b18055', special: '#8b5e3c',
-    primary: '#795548', highlight: '#d7ccc8',
-    light: '#a1887f', dark: '#3e2723', subtle: '#4e342e'
-  },
-  {
     name: 'Platinum Smoke',
     background: '#3C3B3F', secondary: '#605C3C', text: '#d8e3f3', accent: '#9e9e9e', special: '#616161',
     primary: '#757575', highlight: '#f5f5f5', light: '#bdbdbd', dark: '#424242', subtle: '#525252'
+  },
+  {
+    name: 'Light Black-White (Grey)',
+    background: '#f8fafc',
+    secondary: '#e5e7eb',
+    text: '#0f172a',
+    accent: '#64748b',
+    special: '#94a3b8',
+    primary: '#475569',
+    highlight: '#cbd5e1',
+    light: '#94a3b8',
+    dark: '#0f172a',
+    subtle: '#e2e8f0'
   },
   {
     name: 'Crimson Velvet',

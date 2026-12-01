@@ -1,17 +1,17 @@
-<<<<<<< HEAD
-# TODO: Add Export Functionality to PengeluaranContent.jsx
+# TODO - Perbaikan layout "kacau" (CSS/Tailwind)
 
-- [ ] Add import for CSVLink from react-csv
-- [ ] Add state for CSV data preparation
-- [ ] Create prepareCSVData function to format filtered expenses
-- [ ] Add export button with CSVLink in the UI
-- [ ] Test the export functionality
-=======
-# TODO: Add Export Functionality to PengeluaranContent.jsx
+## Step 1 — Identifikasi sumber halaman
+- [x] Cek `profile-landing/index.html` memanggil `styles.css` (bukan Tailwind)
+- [x] Cek `src/App.jsx` memakai banyak `className` Tailwind (artinya Tailwind harus ter-build untuk aplikasi React)
 
-- [ ] Add import for CSVLink from react-csv
-- [ ] Add state for CSV data preparation
-- [ ] Create prepareCSVData function to format filtered expenses
-- [ ] Add export button with CSVLink in the UI
-- [ ] Test the export functionality
->>>>>>> deploy-workflow
+## Step 2 — Pastikan Tailwind masuk ke bundle React
+- [ ] Jalankan build React dan verifikasi file CSS hasil build mengandung aturan tailwind/utilities
+- [ ] Pastikan browser tidak membuka `profile-landing/` ketika yang diinginkan adalah aplikasi React
+
+## Step 3 — Fix yang paling mungkin
+- [ ] Jika masalah terjadi di `profile-landing/`: tambahkan Tailwind build (atau perbaiki pemanggilan CSS/asset)
+- [ ] Jika masalah terjadi di React app: cek konfigurasi Tailwind/PostCSS/CSS pipeline (React Scripts + Tailwind v3/v4)
+
+## Step 4 — Validasi cepat
+- [ ] Refresh hard-reload + cek DevTools Network (CSS 200/404)
+

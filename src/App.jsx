@@ -276,7 +276,7 @@ export default function App() {
       case 'finance-journal-cash':
         return <FinanceModulePlaceholder theme={theme} title="Jurnal Kas" description="Transaksi kas kecil dan mutasi kas." />;
       case 'finance-journal-entries':
-        return <FinanceModulePlaceholder theme={theme} title="Entri Jurnal" description="Buat dan kelola entri jurnal manual." />;
+        return <JournalEntries theme={theme} />;
       case 'finance-chart-of-accounts':
         return <ChartOfAccounts theme={theme} />;
       case 'finance-bank-reconciliation':
@@ -294,8 +294,6 @@ export default function App() {
         return <ProfitLossReport theme={theme} />;
       case 'finance-report-cash-flow':
         return <CashFlowReport theme={theme} />;
-      case 'finance-journal-entries':
-        return <JournalEntries theme={theme} />;
       case 'production-planning':
         return <ProductionPlanning theme={theme} />;
       default:

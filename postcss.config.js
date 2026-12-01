@@ -1,15 +1,6 @@
-<<<<<<< HEAD
-smodule.exports = {
+module.exports = {
   plugins: {
-    tailwindcss: {},
+    '@tailwindcss/postcss': {},
     autoprefixer: {},
   },
 }
-=======
-smodule.exports = {
-  plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
-  },
-}
->>>>>>> deploy-workflow

@@ -96,7 +96,15 @@ let inventoryItems = [
 
 const app = express();
 app.use(express.json());
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+      'img-src': ["'self'", 'data:', 'https://iili.io'],
+      'style-src': ["'self'", "'unsafe-inline'"],
+    },
+  },
+}));
 
 // izinkan origin frontend Anda (sesuaikan jika perlu)
 app.use(cors({ origin: ['http://localhost:3000', 'http://localhost:3002', 'http://localhost:5001'] }));
