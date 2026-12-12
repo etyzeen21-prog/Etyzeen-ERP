@@ -6,9 +6,15 @@ const helmet = require('helmet');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
+const cron = require('node-cron');
 
 // Import e-commerce integration
 const ecommerceIntegration = require('./ecommerce');
+
+// Import new integrations (marketplace OAuth + sync)
+const integrationsRouter = require('./routes/integrations');
+const integrationService = require('./services/integrationService');
+const webhook = require('./security/webhook');
 
 // Production Module Data Storage (in-memory for demo)
 let productionPlans = [
@@ -235,6 +241,40 @@ app.post('/api/ecommerce/disconnect/:platform', async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 });
+
+// Integrations (marketplace OAuth + sync) — requires INTEGRATIONS_API_KEY
+app.use('/api/integrations', integrationsRouter);
+
+// Admin (users, roles, sessions, audit, data)
+const adminRouter = require('./routes/admin');
+app.use('/api/admin', adminRouter);
+
+// Webhook endpoints with signature verification (new providers)
+const registerWebhook = (platform) => {
+  app.post(`/api/integrations/webhook/${platform}`, express.json({ verify: (req, res, buf) => { req.rawBody = buf.toString('utf8'); } }), (req, res) => {
+    try {
+      const signature = req.headers['x-webhook-signature'] || req.headers['x-tts-signature'] || '';
+      const secret = process.env[`${platform.toUpperCase()}_WEBHOOK_SECRET`];
+      const ok = integrationService.verifyWebhook(platform, { signature, payload: req.rawBody || JSON.stringify(req.body), secret });
+      if (!ok) return res.status(401).json({ success: false, error: 'Invalid webhook signature' });
+      res.json({ success: true, received: true });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+};
+['shopee', 'tiktokshop', 'lazada'].forEach(registerWebhook);
+
+// Scheduled sync for new integrations (every 30 minutes) when not sandbox
+if (process.env.SANDBOX === 'false') {
+  cron.schedule('*/30 * * * *', async () => {
+    try {
+      await integrationService.syncNow(null);
+    } catch (e) {
+      console.error('Scheduled integration sync failed:', e.message);
+    }
+  });
+}
 
 // proxy endpoint with mock fallback when no API key
 app.post('/api/generate', async (req, res) => {

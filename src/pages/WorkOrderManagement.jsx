@@ -138,7 +138,7 @@ const WorkOrderManagement = ({ theme }) => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'Planning': return '#fbbf24';
-      case 'In Progress': return '#3b82f6';
+      case 'In Progress': return '#8B5CF6';
       case 'Completed': return '#10b981';
       case 'On Hold': return '#f59e0b';
       default: return '#6b7280';

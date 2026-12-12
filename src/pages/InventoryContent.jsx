@@ -85,9 +85,9 @@ const InventoryContent = ({ theme, bestSellingProducts, inventoryItems, setInven
     switch (activeTab) {
       case 'dashboard':
         const stockSummary = [
-          { name: 'Aman', value: inventoryItems.filter(i => i.status === 'Aman').length, color: '#4CAF50' },
-          { name: 'Hampir Habis', value: inventoryItems.filter(i => i.status === 'Hampir Habis').length, color: '#FFC107' },
-          { name: 'Habis', value: inventoryItems.filter(i => i.status === 'Habis').length, color: '#F44336' },
+          { name: 'Aman', value: inventoryItems.filter(i => i.status === 'Aman').length, color: theme.success },
+          { name: 'Hampir Habis', value: inventoryItems.filter(i => i.status === 'Hampir Habis').length, color: theme.warning },
+          { name: 'Habis', value: inventoryItems.filter(i => i.status === 'Habis').length, color: theme.danger },
         ];
 
         return (
@@ -107,7 +107,7 @@ const InventoryContent = ({ theme, bestSellingProducts, inventoryItems, setInven
                         innerRadius={60}
                         outerRadius={100}
                         paddingAngle={5}
-                        fill="#8884d8"
+                        fill="#10B981"
                         activeIndex={activeIndexStock}
                         activeShape={(props) => <ActivePieShape {...props} theme={theme} />}
                         onMouseEnter={onPieEnterStock}
@@ -142,7 +142,7 @@ const InventoryContent = ({ theme, bestSellingProducts, inventoryItems, setInven
                         <p className={`font-semibold`} style={{ color: theme.text }}>{product.name}</p>
                         <p className={`text-sm font-medium`} style={{ color: theme.accent }}>Penjualan: {product.sales}</p>
                       </div>
-                      <button className={`bg-blue-500 text-white text-sm font-semibold py-1 px-3 rounded-full hover:bg-blue-600 transition-colors duration-200`}>Lihat Detail</button>
+                      <button className={`text-sm font-semibold py-1 px-3 rounded-full transition-colors duration-200`} style={{ backgroundColor: theme.accent, color: theme.accentForeground }}>Lihat Detail</button>
                     </div>
                   ))}
                 </div>

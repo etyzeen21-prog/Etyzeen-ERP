@@ -50,7 +50,7 @@ import PemasukanContent from './pages/PemasukanContent';
 import PengeluaranContent from './pages/PengeluaranContent';
 import HutangPiutangContent from './pages/HutangPiutangContent';
 import SaldoKasContent from './pages/SaldoKasContent';
-import { formatRupiah, themes } from './utils/helpers';
+import { formatRupiah, resolveTheme } from './utils/helpers';
 import FinanceModulePlaceholder from './pages/FinanceModulePlaceholder';
 import ChartOfAccounts from './pages/ChartOfAccounts';
 import JournalEntries from './pages/JournalEntries';
@@ -85,7 +85,7 @@ const initialInventoryItems = [
 const salesByPlatformData = [
   { name: 'Tokopedia', value: 8700000, color: '#4CAF50' },
   { name: 'Shopee', value: 1200000, color: '#FF5722' },
-  { name: 'Toko Fisik', value: 5250000, color: '#2196F3' },
+  { name: 'Toko Fisik', value: 5250000, color: '#14B8A6' },
   { name: 'TikTok', value: 5000000, color: '#69C9D0' },
 ];
 
@@ -149,14 +149,26 @@ export default function App() {
   const [inventoryItems, setInventoryItems] = useState(initialInventoryItems);
   const [ecommerceOrders, setEcommerceOrders] = useState(initialEcommerceOrders);
 
-  // Load theme from localStorage on initial render
-  const savedTheme = JSON.parse(localStorage.getItem('theme'));
-  const [theme, setTheme] = useState(savedTheme || themes[0]);
+  // Tema: mode (light/dark/system) -> objek tema + terapkan data-theme
+  const [themeMode, setThemeModeState] = useState(() => localStorage.getItem('themeMode') || 'light');
+  const [theme, setThemeState] = useState(() => resolveTheme(localStorage.getItem('themeMode') || 'light'));
+  const setTheme = (t) => setThemeModeState(typeof t === 'string' ? t : (t?.name || 'Light').toLowerCase());
 
-  // Save theme to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem('theme', JSON.stringify(theme));
-  }, [theme]);
+    const apply = () => {
+      const resolved = resolveTheme(themeMode);
+      setThemeState(resolved);
+      document.documentElement.setAttribute('data-theme', resolved.name === 'Dark' ? 'dark' : 'light');
+    };
+    apply();
+    localStorage.setItem('themeMode', themeMode);
+    if (themeMode === 'system' && window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      mq.addEventListener?.('change', apply);
+      return () => mq.removeEventListener?.('change', apply);
+    }
+    return undefined;
+  }, [themeMode]);
 
   // Fungsi untuk menangani update stok
   const handleInventoryUpdate = (productName, quantitySold) => {
@@ -251,7 +263,7 @@ export default function App() {
           theme={theme} setTheme={setTheme} setStoreLogo={setStoreLogo}
         />;
       case 'finance-dashboard':
-        return <FinanceDashboardContent theme={theme} financialSummary={financialSummary} />;
+        return <FinanceDashboardContent theme={theme} financialSummary={financialSummary} allSales={offlineSales} allOrders={ecommerceOrders} />;
       case 'finance-pemasukan':
         return <PemasukanContent theme={theme} offlineSales={offlineSales} ecommerceOrders={ecommerceOrders} setEcommerceOrders={setEcommerceOrders} />;
       case 'finance-pengeluaran':
@@ -304,7 +316,7 @@ export default function App() {
   return (
     <div className={`flex min-h-screen font-sans antialiased`} style={{ backgroundColor: theme.background, color: theme.text }}>
       {/* Sidebar */}
-      <Sidebar active={activePage} setActive={setActivePage} isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} storeName={storeName} theme={theme} storeLogo={storeLogo} />
+      <Sidebar active={activePage} setActive={setActivePage} isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} storeName={storeName} theme={theme} storeLogo={storeLogo} lowStockItems={lowStockItems} />
       
       {/* Main Content */}
       <div className="flex-1 flex flex-col p-4 md:p-8">
@@ -319,7 +331,7 @@ export default function App() {
                   <h1 className={`text-2xl font-bold`} style={{ color: theme.text }}>Etyzeen</h1>
                   <span className={`text-sm font-semibold ml-1`} style={{ color: theme.accent }}>
                     ERP
-                    <span className={`bg-blue-500 text-white font-bold text-xs px-2 py-0.5 rounded-full ml-2`}>PRO</span>
+                    <span className={`font-bold text-xs px-2 py-0.5 rounded-full ml-2`} style={{ backgroundColor: theme.accent, color: theme.accentForeground }}>PRO</span>
                   </span>
                 </div>
                 <span className={`text-xs font-light`} style={{ color: theme.accent }}>v1.0.31</span>

@@ -97,7 +97,7 @@ const ProductionTracking = ({ theme }) => {
   const getStatusColor = (status) => {
     switch (status) {
       case 'Planning': return '#fbbf24';
-      case 'In Progress': return '#3b82f6';
+      case 'In Progress': return '#8B5CF6';
       case 'Completed': return '#10b981';
       case 'On Hold': return '#f59e0b';
       default: return '#6b7280';
@@ -349,7 +349,8 @@ const ProductionTracking = ({ theme }) => {
                     <div className="flex gap-2 mt-2">
                       <button
                         onClick={() => handleUpdateStageProgress(order.id, index, stage.progress + 10)}
-                        className="text-xs px-2 py-1 rounded bg-blue-500 text-white hover:bg-blue-600"
+                        className="text-xs px-2 py-1 rounded text-white"
+                        style={{ backgroundColor: theme.accent, color: theme.accentForeground }}
                       >
                         +10%
                       </button>

@@ -1,230 +1,266 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar, Tooltip, Legend, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { TrendingUp, TrendingDown, Wallet, Briefcase, CreditCard, BellRing, MessageSquare, ShoppingCart, RefreshCw, AlertCircle } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import {
+  ResponsiveContainer,
+  ComposedChart,
+  BarChart,
+  Bar,
+  Line,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ReferenceLine,
+} from 'recharts';
+import { TrendingUp, TrendingDown, Wallet, Briefcase, CreditCard, BellRing } from 'lucide-react';
 import DashboardCard from '../components/DashboardCard';
 import DateFilter from '../components/DateFilter';
 import RecentTransactions from '../components/RecentTransactions';
-import LoadingSkeleton from '../components/LoadingSkeleton';
-import { CustomTooltip, CustomTooltipPie, ActivePieShape } from '../components/SharedComponents';
-import { formatRupiah, getThemeTransition, getThemeGradient, getThemeShadow, getResponsiveClasses } from '../utils/helpers';
-import { calculateTrends } from '../utils/financialCalculations';
-// import DashboardAI from '../components/DashboardAI';
+import ChartCard from '../components/charts/ChartCard';
+import ChartTooltip from '../components/charts/ChartTooltip';
+import { getChartTheme, platformColor } from '../config/chartTheme';
+import { formatRupiahIdr, formatCompactRupiah } from '../utils/format';
+import {
+  getMonthlySeries,
+  getPlatformSales,
+  getTopProducts,
+  getCashFlow,
+  getWaterfall,
+  getTargetVsActual,
+  getHeatmap,
+} from '../utils/financeData';
 
-// Data simulasi untuk demonstrasi
-const financeData = [
-  { month: 'Jan', Pendapatan: 4000000, Pengeluaran: 2400000 },
-  { month: 'Feb', Pendapatan: 3000000, Pengeluaran: 1398000 },
-  { month: 'Mar', Pendapatan: 2000000, Pengeluaran: 9800000 },
-  { month: 'Apr', Pendapatan: 2780000, Pengeluaran: 3908000 },
-  { month: 'Mei', Pendapatan: 1890000, Pengeluaran: 4800000 },
-  { month: 'Jun', Pendapatan: 2390000, Pengeluaran: 3800000 },
-  { month: 'Jul', Pendapatan: 3490000, Pengeluaran: 4300000 },
-  { month: 'Agu', Pendapatan: 4500000, Pengeluaran: 2500000 },
-  { month: 'Sep', Pendapatan: 5500000, Pengeluaran: 3000000 },
-  { month: 'Okt', Pendapatan: 6000000, Pengeluaran: 3200000 },
-  { month: 'Nov', Pendapatan: 6200000, Pengeluaran: 3500000 },
-  { month: 'Des', Pendapatan: 7000000, Pengeluaran: 4000000 },
+const RANGE_OPTIONS = [
+  { key: '7H', months: 1 },
+  { key: '30H', months: 1 },
+  { key: '3B', months: 3 },
+  { key: '12B', months: 12 },
 ];
 
-const DashboardContent = ({ theme, allSales, allOrders, salesByPlatformData, bestSellingProducts, receivables, payables, setActivePage, lowStockItems }) => {
-    const [filter, setFilter] = useState('bulan_ini');
-    const [activeIndexSales, setActiveIndexSales] = useState(-1);
-    const [activeIndexStock, setActiveIndexStock] = useState(-1);
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState(null);
+const DashboardContent = ({ theme, allSales, allOrders, setActivePage, lowStockItems }) => {
+  const [filter, setFilter] = useState('bulan_ini');
+  const [range, setRange] = useState('12B');
+  const [hidden, setHidden] = useState({});
+  const [donutMode, setDonutMode] = useState('donut');
 
-    const onPieEnterSales = useCallback((_, index) => {
-      setActiveIndexSales(index);
-    }, []);
-    const onPieEnterStock = useCallback((_, index) => {
-      setActiveIndexStock(index);
-    }, []);
+  const ct = useMemo(() => getChartTheme(theme), [theme]);
+  const months = RANGE_OPTIONS.find((r) => r.key === range)?.months || 12;
 
-    const financialTrends = useMemo(() => {
-      try {
-        return calculateTrends(filter, allSales, allOrders);
-      } catch (error) {
-        console.error('Error calculating trends:', error);
-        setError('Error calculating financial trends');
-        // Fallback to basic calculation
-        return {
-          revenue: { value: 'Rp 0', trend: 0, rawValue: 0 },
-          expenses: { value: 'Rp 0', trend: 0, rawValue: 0 },
-          profit: { value: 'Rp 0', trend: 0, rawValue: 0 },
-          cash: { value: 'Rp 50,000,000', trend: 0, rawValue: 50000000 }
-        };
-      }
-    }, [filter, allSales, allOrders]);
+  const monthly = useMemo(() => getMonthlySeries({ offlineSales: allSales, ecommerceOrders: allOrders, months }), [allSales, allOrders, months]);
+  const platform = useMemo(() => getPlatformSales({ offlineSales: allSales, ecommerceOrders: allOrders }), [allSales, allOrders]);
+  const topProducts = useMemo(() => getTopProducts({ offlineSales: allSales, ecommerceOrders: allOrders, n: 5 }), [allSales, allOrders]);
+  const cashflow = useMemo(() => getCashFlow({ offlineSales: allSales, ecommerceOrders: allOrders, months: 6 }), [allSales, allOrders]);
+  const waterfall = useMemo(() => getWaterfall({ offlineSales: allSales, ecommerceOrders: allOrders }), [allSales, allOrders]);
+  const heatmap = useMemo(() => getHeatmap({ offlineSales: allSales, ecommerceOrders: allOrders }), [allSales, allOrders]);
+  const target = useMemo(() => getTargetVsActual(monthly[monthly.length - 1]?.Pendapatan || 0, 10000000), [monthly]);
 
-    // Simulate loading state for demo
-    useEffect(() => {
-      setIsLoading(true);
-      const timer = setTimeout(() => {
-        setIsLoading(false);
-        setError(null);
-      }, 1000);
-      return () => clearTimeout(timer);
-    }, [filter]);
+  const totals = useMemo(() => monthly.reduce((acc, m) => ({ rev: acc.rev + m.Pendapatan, exp: acc.exp + m.Pengeluaran }), { rev: 0, exp: 0 }), [monthly]);
+  const profit = totals.rev - totals.exp;
+  const hasData = totals.rev > 0 || totals.exp > 0;
 
-    return (
-        <>
-            <div className="flex items-center space-x-4 mb-8">
-                <DateFilter
-                  theme={theme}
-                  selectedFilter={filter}
-                  onFilterChange={(key, customRange) => {
-                    if (key === 'custom') {
-                      // Handle custom range filter
-                      // You can update state or fetch data accordingly
-                      console.log('Custom range selected:', customRange);
-                    } else {
-                      setFilter(key);
-                    }
-                  }}
-                />
-            </div>
-            {lowStockItems.length > 0 && (
-                <div
-                    className={`p-4 mb-6 rounded-lg bg-red-500/20 text-red-400 border border-red-400 flex items-start space-x-2 animate-pulse cursor-pointer transition-all duration-300 hover:scale-[1.02] hover:shadow-lg`}
-                    onClick={() => setActivePage('inventory')}
-                >
-                    <BellRing size={20} />
-                    <p className="font-semibold text-sm">Peringatan: Ada {lowStockItems.length} produk dengan stok menipis! Klik untuk melihat.</p>
-                </div>
-            )}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                <DashboardCard title="Total Pendapatan" value={financialTrends.revenue.value} icon={TrendingUp} theme={theme} onClick={() => setActivePage('finance-pemasukan')} valueColor="#34d399" trend={financialTrends.revenue.trend} />
-                <DashboardCard title="Total Pengeluaran" value={financialTrends.expenses.value} icon={TrendingDown} theme={theme} onClick={() => setActivePage('finance-pengeluaran')} valueColor="#ef4444" trend={financialTrends.expenses.trend} />
-                <DashboardCard title="Laba Bersih" value={financialTrends.profit.value} icon={Wallet} theme={theme} onClick={() => setActivePage('finance-dashboard')} valueColor={theme.text} trend={financialTrends.profit.trend} />
-                <DashboardCard title="Saldo Kas" value={financialTrends.cash.value} icon={Briefcase} theme={theme} onClick={() => setActivePage('finance-saldokas')} valueColor="#60a5fa" trend={financialTrends.cash.trend} />
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-                <DashboardCard title="Total Piutang" value={`${receivables.length} Piutang`} icon={CreditCard} theme={theme} onClick={() => setActivePage('finance-payables')} valueColor={theme.text} />
-                <DashboardCard title="Total Utang" value={`${payables.length} Utang`} icon={CreditCard} theme={theme} onClick={() => setActivePage('finance-payables')} valueColor={theme.text} />
-            </div>
-            {/* <DashboardAI theme={theme} financialSummary={filteredFinancialSummary} selectedFilter={filter} /> */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-                <div className={`p-6 rounded-xl shadow-lg`} style={{ backgroundColor: theme.secondary }}>
-                    <h3 className={`text-xl font-semibold mb-6`} style={{ color: theme.text }}>Grafik Laba/Rugi Bulanan</h3>
-                    <div style={{ overflowX: 'auto', width: '100%' }}>
-                      <ResponsiveContainer width={1000} height={400}>
-                          <BarChart
-                            data={financeData}
-                            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-                          >
-                              <CartesianGrid strokeDasharray="3 3" stroke={`#404040`} />
-                              <XAxis
-                                dataKey="month"
-                                stroke={`#a3a3a3`}
-                                tick={{ fontSize: 12 }}
-                              />
-                              <YAxis
-                                  stroke={`#a3a3a3`}
-                                  tickFormatter={(value) => formatRupiah(value)}
-                                  tick={{ fontSize: 12 }}
-                              />
-                              <Tooltip content={<CustomTooltip theme={theme} />} />
-                              <Legend />
-                              <Bar
-                                dataKey="Pendapatan"
-                                fill="#34d399"
-                                radius={[4, 4, 0, 0]}
-                                animationBegin={0}
-                                animationDuration={1000}
-                                animationEasing="ease-out"
-                              />
-                              <Bar
-                                dataKey="Pengeluaran"
-                                fill="#ef4444"
-                                radius={[4, 4, 0, 0]}
-                                animationBegin={200}
-                                animationDuration={1000}
-                                animationEasing="ease-out"
-                              />
-                          </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                </div>
-                <div className={`p-6 rounded-xl shadow-lg`} style={{ backgroundColor: theme.secondary }}>
-                    <h3 className={`text-xl font-semibold mb-6`} style={{ color: theme.text }}>Penjualan per Platform E-commerce</h3>
-                    <div className="relative w-full h-[400px]">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie
-                            data={salesByPlatformData.map(item => ({
-                              ...item,
-                              total: salesByPlatformData.reduce((sum, d) => sum + d.value, 0)
-                            }))}
-                            dataKey="value"
-                            nameKey="name"
-                            cx="50%"
-                            cy="50%"
-                            innerRadius={60}
-                            outerRadius={150}
-                            paddingAngle={5}
-                            fill="#8884d8"
-                            activeIndex={activeIndexSales}
-                            activeShape={(props) => <ActivePieShape {...props} theme={theme} />}
-                            onMouseEnter={onPieEnterSales}
-                            onMouseLeave={() => setActiveIndexSales(-1)}
-                            animationBegin={0}
-                            animationDuration={800}
-                            animationEasing="ease-out"
-                          >
-                            {salesByPlatformData.map((entry, index) => (
-                              <Cell
-                                key={`cell-${index}`}
-                                fill={entry.color}
-                                stroke="#fff"
-                                strokeWidth={2}
-                                style={{
-                                  filter: activeIndexSales === index ? `drop-shadow(0px 0px 12px ${entry.color})` : 'none',
-                                  transition: 'all 0.3s ease'
-                                }}
-                              />
-                            ))}
-                          </Pie>
-                          <Tooltip content={<CustomTooltipPie theme={theme}/>} />
-                        </PieChart>
-                      </ResponsiveContainer>
-                      <div className="absolute inset-0 flex flex-col items-center justify-center p-4 z-10">
-                          <ShoppingCart size={40} style={{ color: theme.accent, filter: `drop-shadow(0 2px 2px ${theme.secondary})` }} />
-                      </div>
-                    </div>
-                    <div className="mt-8 flex flex-wrap justify-center gap-4">
-                      {salesByPlatformData.map((item, index) => (
-                        <div
-                          key={item.name}
-                          className={`flex items-center cursor-pointer transition-all duration-200 hover:scale-105 ${activeIndexSales === index ? 'scale-105' : ''}`}
-                          onMouseEnter={() => setActiveIndexSales(index)}
-                          onMouseLeave={() => setActiveIndexSales(-1)}
-                        >
-                            <div className="w-4 h-4 rounded-full mr-2" style={{ backgroundColor: item.color }}></div>
-                            <span className={`text-sm font-medium`} style={{ color: theme.text }}>{item.name}</span>
-                        </div>
-                      ))}
-                    </div>
-                </div>
-            </div>
+  const toggleSeries = (key) => setHidden((prev) => ({ ...prev, [key]: !prev[key] }));
 
-            {/* Recent Transactions Section */}
-            <div className="mb-8">
-                <RecentTransactions
-                  theme={theme}
-                  transactions={[]} // Pass actual transactions data when available
-                  onViewTransaction={(transaction) => {
-                    console.log('View transaction:', transaction);
-                    // Handle view transaction logic
-                  }}
-                  onEditTransaction={(transaction) => {
-                    console.log('Edit transaction:', transaction);
-                    // Handle edit transaction logic
-                  }}
-                  setActivePage={setActivePage}
-                />
+  return (
+    <>
+      <div className="flex items-center gap-4 mb-8">
+        <DateFilter theme={theme} selectedFilter={filter} onFilterChange={(key) => { if (key !== 'custom') setFilter(key); }} />
+      </div>
+
+      {lowStockItems.length > 0 && (
+        <div
+          className="p-4 mb-6 rounded-lg flex items-start space-x-2 cursor-pointer"
+          style={{ backgroundColor: 'rgba(239,68,68,0.12)', border: `1px solid ${theme.danger}`, color: theme.danger }}
+          onClick={() => setActivePage('inventory')}
+        >
+          <BellRing size={20} />
+          <p className="font-semibold text-sm">Peringatan: Ada {lowStockItems.length} produk dengan stok menipis! Klik untuk melihat.</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <DashboardCard title="Total Pendapatan" value={formatRupiahIdr(totals.rev)} icon={TrendingUp} theme={theme} onClick={() => setActivePage('finance-pemasukan')} valueColor={ct.positive} />
+        <DashboardCard title="Total Pengeluaran" value={formatRupiahIdr(totals.exp)} icon={TrendingDown} theme={theme} onClick={() => setActivePage('finance-pengeluaran')} valueColor={ct.negative} />
+        <DashboardCard title="Laba Bersih" value={formatRupiahIdr(profit)} icon={Wallet} theme={theme} onClick={() => setActivePage('finance-dashboard')} valueColor={theme.text} />
+        <DashboardCard title="Saldo Kas" value={formatRupiahIdr(cashflow[cashflow.length - 1]?.saldo || 0)} icon={Briefcase} theme={theme} onClick={() => setActivePage('finance-saldokas')} valueColor={ct.positive} />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <ChartCard
+          title="Laba/Rugi Bulanan"
+          subtitle={`Pendapatan vs Pengeluaran · ${months} bulan`}
+          theme={theme}
+          chartTheme={ct}
+          empty={!hasData ? 'Belum ada data transaksi.' : null}
+          ariaLabel="Grafik batang pendapatan dan pengeluaran bulanan dengan garis laba bersih"
+          actions={
+            <div className="flex items-center gap-1">
+              {RANGE_OPTIONS.map((r) => (
+                <button key={r.key} onClick={() => setRange(r.key)}
+                  className="text-xs px-2 py-1 rounded-md font-medium"
+                  style={{ backgroundColor: range === r.key ? theme.accent : 'transparent', color: range === r.key ? theme.accentForeground : theme.accent }}>
+                  {r.key}
+                </button>
+              ))}
             </div>
-        </>
-    );
+          }
+        >
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={monthly} margin={{ top: 10, right: 10, left: 4, bottom: 0 }}>
+              <CartesianGrid stroke={ct.grid} strokeDasharray="2 4" vertical={false} />
+              <XAxis dataKey="month" stroke={ct.axis} tick={{ fontSize: 12 }} />
+              <YAxis stroke={ct.axis} tick={{ fontSize: 12 }} tickFormatter={formatCompactRupiah} width={64} />
+              <Tooltip content={<ChartTooltip theme={theme} chartTheme={ct} showDelta />} />
+              <Legend onClick={(e) => toggleSeries(e.dataKey)} wrapperStyle={{ cursor: 'pointer', fontSize: 12 }} />
+              <ReferenceLine y={0} stroke={ct.axis} />
+              {!hidden.Pendapatan && <Bar dataKey="Pendapatan" fill={ct.positive} radius={[3, 3, 0, 0]} {...ct.animation} />}
+              {!hidden.Pengeluaran && <Bar dataKey="Pengeluaran" fill={ct.negative} radius={[3, 3, 0, 0]} {...ct.animation} />}
+              {!hidden.LabaBersih && <Line type="monotone" dataKey="LabaBersih" stroke={ct.series[1]} strokeWidth={2} dot={false} {...ct.animation} />}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard
+          title="Penjualan per Platform"
+          subtitle="Kontribusi tiap kanal penjualan"
+          theme={theme}
+          chartTheme={ct}
+          empty={platform.length === 0 ? 'Belum ada penjualan.' : null}
+          ariaLabel="Diagram penjualan per platform e-commerce dan toko fisik"
+          actions={
+            <div className="flex items-center gap-1">
+              <button onClick={() => setDonutMode('donut')} className="text-xs px-2 py-1 rounded-md font-medium" style={{ backgroundColor: donutMode === 'donut' ? theme.accent : 'transparent', color: donutMode === 'donut' ? theme.accentForeground : theme.accent }}>Donut</button>
+              <button onClick={() => setDonutMode('bar')} className="text-xs px-2 py-1 rounded-md font-medium" style={{ backgroundColor: donutMode === 'bar' ? theme.accent : 'transparent', color: donutMode === 'bar' ? theme.accentForeground : theme.accent }}>Bar</button>
+            </div>
+          }
+        >
+          {donutMode === 'donut' ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={platform} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={90} paddingAngle={1} stroke={theme.surface} {...ct.animation}>
+                  {platform.map((p) => <Cell key={p.name} fill={platformColor(ct, p.name)} />)}
+                </Pie>
+                <Tooltip content={<ChartTooltip theme={theme} chartTheme={ct} />} />
+              </PieChart>
+            </ResponsiveContainer>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={platform} layout="vertical" margin={{ top: 4, right: 12, left: 4, bottom: 0 }}>
+                <CartesianGrid stroke={ct.grid} strokeDasharray="2 4" horizontal={false} />
+                <XAxis type="number" stroke={ct.axis} tick={{ fontSize: 11 }} tickFormatter={formatCompactRupiah} />
+                <YAxis type="category" dataKey="name" stroke={ct.axis} tick={{ fontSize: 11 }} width={70} />
+                <Tooltip content={<ChartTooltip theme={theme} chartTheme={ct} />} />
+                <Bar dataKey="value" radius={[0, 3, 3, 0]} {...ct.animation}>
+                  {platform.map((p) => <Cell key={p.name} fill={platformColor(ct, p.name)} />)}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+          <div className="mt-2 grid grid-cols-2 gap-1 text-xs">
+            {platform.map((p) => (
+              <div key={p.name} className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1.5 truncate" style={{ color: ct.textSecondary }}>
+                  <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: platformColor(ct, p.name) }} />
+                  {p.name}
+                </span>
+                <span className="font-semibold" style={{ color: ct.text }}>{p.pct.toFixed(0)}%</span>
+              </div>
+            ))}
+          </div>
+        </ChartCard>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <ChartCard title="Waterfall Laba Bersih" subtitle="Pendapatan → HPP → Biaya → Laba" theme={theme} chartTheme={ct} empty={!hasData ? 'Belum ada data.' : null} ariaLabel="Diagram waterfall laba bersih">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={waterfall} margin={{ top: 10, right: 10, left: 4, bottom: 0 }}>
+              <CartesianGrid stroke={ct.grid} strokeDasharray="2 4" vertical={false} />
+              <XAxis dataKey="name" stroke={ct.axis} tick={{ fontSize: 11 }} />
+              <YAxis stroke={ct.axis} tick={{ fontSize: 11 }} tickFormatter={formatCompactRupiah} width={64} />
+              <Tooltip content={<ChartTooltip theme={theme} chartTheme={ct} />} />
+              <Bar dataKey="value" radius={[3, 3, 0, 0]} {...ct.animation}>
+                {waterfall.map((w) => <Cell key={w.name} fill={w.value < 0 ? ct.negative : ct.positive} />)}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard title="Arus Kas" subtitle="Saldo berjalan (6 bulan)" theme={theme} chartTheme={ct} empty={!hasData ? 'Belum ada data.' : null} ariaLabel="Grafik arus kas saldo berjalan">
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={cashflow} margin={{ top: 10, right: 10, left: 4, bottom: 0 }}>
+              <CartesianGrid stroke={ct.grid} strokeDasharray="2 4" vertical={false} />
+              <XAxis dataKey="month" stroke={ct.axis} tick={{ fontSize: 12 }} />
+              <YAxis stroke={ct.axis} tick={{ fontSize: 11 }} tickFormatter={formatCompactRupiah} width={64} />
+              <Tooltip content={<ChartTooltip theme={theme} chartTheme={ct} />} />
+              <Line type="monotone" dataKey="saldo" stroke={ct.series[2]} strokeWidth={2} dot={false} {...ct.animation} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <ChartCard title="Target vs Aktual" subtitle="Pendapatan bulan ini" theme={theme} chartTheme={ct} ariaLabel="Target bulanan vs aktual">
+          <div className="flex flex-col justify-center gap-3 h-full">
+            <div className="flex items-end justify-between">
+              <div>
+                <div className="text-xs" style={{ color: ct.textSecondary }}>Aktual</div>
+                <div className="text-xl font-bold" style={{ color: ct.text }}>{formatRupiahIdr(target.actual)}</div>
+              </div>
+              <div className="text-right">
+                <div className="text-xs" style={{ color: ct.textSecondary }}>Target</div>
+                <div className="text-sm font-semibold" style={{ color: ct.textSecondary }}>{formatRupiahIdr(target.target)}</div>
+              </div>
+            </div>
+            <div className="w-full h-3 rounded-full overflow-hidden" style={{ backgroundColor: theme.surface }}>
+              <div className="h-full rounded-full" style={{ width: `${target.pct}%`, backgroundColor: ct.positive }} />
+            </div>
+            <div className="text-xs" style={{ color: ct.textSecondary }}>{target.pct.toFixed(0)}% tercapai</div>
+          </div>
+        </ChartCard>
+
+        <ChartCard title="Top 5 Produk (Omzet)" subtitle="Berdasarkan omzet" theme={theme} chartTheme={ct} empty={topProducts.length === 0 ? 'Belum ada produk.' : null} ariaLabel="Top 5 produk berdasarkan omzet">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={topProducts} layout="vertical" margin={{ top: 4, right: 12, left: 4, bottom: 0 }}>
+              <CartesianGrid stroke={ct.grid} strokeDasharray="2 4" horizontal={false} />
+              <XAxis type="number" stroke={ct.axis} tick={{ fontSize: 11 }} tickFormatter={formatCompactRupiah} />
+              <YAxis type="category" dataKey="name" stroke={ct.axis} tick={{ fontSize: 11 }} width={110} />
+              <Tooltip content={<ChartTooltip theme={theme} chartTheme={ct} />} />
+              <Bar dataKey="omzet" fill={ct.series[0]} radius={[0, 3, 3, 0]} {...ct.animation} />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      </div>
+
+      <ChartCard title="Heatmap Penjualan (Hari × Jam)" subtitle="Jam sibuk berdasarkan transaksi" theme={theme} chartTheme={ct} ariaLabel="Heatmap penjualan per hari dan jam">
+        <div className="overflow-x-auto">
+          <div className="min-w-[560px]">
+            <div className="grid grid-cols-24 gap-px text-[9px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0,1fr))' }}>
+              {Array.from({ length: 24 }).map((_, h) => <div key={`h-${h}`} className="text-center" style={{ color: ct.textMuted }}>{h % 3 === 0 ? h : ''}</div>)}
+            </div>
+            {heatmap.map((row) => (
+              <div key={row.day} className="grid gap-px items-center" style={{ gridTemplateColumns: 'repeat(24, minmax(0,1fr))' }}>
+                {row.values.map((v, h) => {
+                  const max = Math.max(1, ...heatmap.flatMap((r) => r.values));
+                  const intensity = v / max;
+                  return <div key={`${row.day}-${h}`} title={`${row.day} ${h}:00 — ${formatRupiahIdr(v)}`} style={{ height: 14, borderRadius: 2, backgroundColor: v === 0 ? theme.surface : `color-mix(in srgb, ${ct.positive} ${Math.round(intensity * 100)}%, ${theme.surface})` }} />;
+                })}
+              </div>
+            ))}
+            <div className="flex items-center justify-between mt-2 text-[10px]" style={{ color: ct.textMuted }}>
+              <span>{heatmap.map((r) => r.day).join(' · ')}</span>
+              <span>0:00 — 23:00</span>
+            </div>
+          </div>
+        </div>
+      </ChartCard>
+
+      <div className="mt-8">
+        <RecentTransactions theme={theme} transactions={[]} onViewTransaction={() => {}} onEditTransaction={() => {}} setActivePage={setActivePage} />
+      </div>
+    </>
+  );
 };
 
 export default DashboardContent;

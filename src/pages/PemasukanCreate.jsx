@@ -30,7 +30,7 @@ const PemasukanCreate = ({ theme, onCreate }) => {
           <input name="amount" value={form.amount} onChange={handleChange} className="w-full p-2 rounded" placeholder="1000000" />
         </div>
         <div>
-          <button type="submit" className="px-4 py-2 rounded bg-blue-600 text-white">Simpan</button>
+          <button type="submit" className="px-4 py-2 rounded text-white" style={{ backgroundColor: theme.accent, color: theme.accentForeground }}>Simpan</button>
         </div>
       </form>
     </div>

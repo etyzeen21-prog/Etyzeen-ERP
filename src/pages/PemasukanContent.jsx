@@ -3,6 +3,8 @@ import { ResponsiveContainer, LineChart, Line, CartesianGrid, XAxis, YAxis, Tool
 import { Search, Filter, RefreshCcw, Plus } from 'lucide-react';
 import { ecommerceApiService } from '../utils/ecommerceApi';
 import { formatRupiah } from '../utils/helpers';
+import { getChartTheme } from '../config/chartTheme';
+import { formatCompactRupiah } from '../utils/format';
 
 const LS_KEY_MANUAL = 'income_manual_entries';
 
@@ -206,15 +208,15 @@ const PemasukanContent = ({ theme, offlineSales, ecommerceOrders, setEcommerceOr
           </button>
         </div>
         <div style={{ overflowX: 'auto', width: '100%' }}>
-          <ResponsiveContainer width={1000} height={300}>
+          <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke={`#404040`} />
-              <XAxis dataKey="date" stroke={`#a3a3a3`} />
-              <YAxis stroke={`#a3a3a3`} />
+              <CartesianGrid strokeDasharray="2 4" stroke={getChartTheme(theme).grid} vertical={false} />
+              <XAxis dataKey="date" stroke={getChartTheme(theme).axis} />
+              <YAxis stroke={getChartTheme(theme).axis} tickFormatter={formatCompactRupiah} width={64} />
               <Tooltip />
               <Legend />
-              <Line type="monotone" dataKey="Total" stroke="#60a5fa" strokeWidth={2} dot={false} />
-              <Line type="monotone" dataKey="ECommerce" stroke="#34d399" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="Total" stroke={getChartTheme(theme).positive} strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="ECommerce" stroke={getChartTheme(theme).series[1]} strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

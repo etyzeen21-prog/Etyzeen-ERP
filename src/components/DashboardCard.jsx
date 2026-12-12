@@ -1,124 +1,60 @@
 import React from 'react';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 
-const DashboardCard = ({ title, value, icon: Icon, theme, onClick, valueColor, trend = 0 }) => {
-  const getTrendIcon = (trendValue) => {
-    if (trendValue > 0) return <TrendingUp size={16} style={{ color: '#10b981' }} />;
-    if (trendValue < 0) return <TrendingDown size={16} style={{ color: '#ef4444' }} />;
-    return <Minus size={16} style={{ color: theme.light }} />;
-  };
+const Sparkline = ({ data, color }) => {
+  if (!data || data.length < 2) return null;
+  const w = 96;
+  const h = 28;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  const points = data.map((v, i) => {
+    const x = (i / (data.length - 1)) * w;
+    const y = h - ((v - min) / range) * h;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" className="shrink-0">
+      <polyline points={points} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+};
 
-  const getTrendColor = (trendValue) => {
-    if (trendValue > 0) return '#10b981'; // green
-    if (trendValue < 0) return '#ef4444'; // red
-    return theme.light; // theme-aware gray
-  };
-
-  const formatTrend = (trendValue) => {
-    const sign = trendValue > 0 ? '+' : '';
-    return `${sign}${trendValue.toFixed(1)}%`;
-  };
-
-  // Theme-aware gradient based on the theme's color palette
-  const getGradientBackground = () => {
-    return `linear-gradient(135deg, ${theme.secondary} 0%, ${theme.subtle || theme.primary} 100%)`;
-  };
-
-  // Enhanced shadow with theme colors
-  const getEnhancedShadow = () => {
-    return `0 8px 32px -4px ${theme.primary}20, 0 4px 16px -2px ${theme.primary}10, 0 2px 8px -1px ${theme.primary}05`;
-  };
+const DashboardCard = ({ title, value, icon: Icon, theme, onClick, valueColor, trend, spark, sparkColor }) => {
+  const trendColor = trend > 0 ? theme.success : trend < 0 ? theme.danger : theme.textMuted;
+  const TrendIcon = trend > 0 ? TrendingUp : trend < 0 ? TrendingDown : Minus;
+  const hasTrend = typeof trend === 'number' && Number.isFinite(trend);
+  const trendLabel = hasTrend ? `${trend > 0 ? '+' : ''}${trend.toFixed(1).replace('.', ',')}%` : '—';
 
   return (
     <div
-      className={`relative p-8 rounded-2xl flex flex-col justify-between transition-all duration-500 hover:scale-[1.03] hover:shadow-2xl cursor-pointer group overflow-hidden`}
-      style={{
-        background: getGradientBackground(),
-        color: theme.text,
-        boxShadow: getEnhancedShadow(),
-        border: `1px solid ${theme.primary}15`
-      }}
+      className="relative p-5 rounded-xl flex flex-col justify-between cursor-pointer transition-colors duration-200"
+      style={{ backgroundColor: theme.secondary, border: `1px solid ${theme.special}`, color: theme.text }}
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } } : undefined}
     >
-      {/* Enhanced animated background with multiple layers */}
-      <div
-        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-20 transition-all duration-500"
-        style={{
-          background: `radial-gradient(circle at 30% 20%, ${valueColor}30 0%, transparent 50%), radial-gradient(circle at 70% 80%, ${theme.accent}20 0%, transparent 50%)`
-        }}
-      />
-
-      {/* Subtle border glow on hover */}
-      <div
-        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          boxShadow: `inset 0 0 0 1px ${theme.highlight}40, 0 0 20px ${valueColor}20`
-        }}
-      />
-
-      <div className="flex items-start justify-between mb-6 relative z-10">
-        <h3 className={`text-sm font-semibold tracking-wide uppercase`} style={{ color: theme.accent }}>
-          {title}
-        </h3>
-        <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:rotate-6`}
-          style={{
-            background: `linear-gradient(135deg, ${theme.special} 0%, ${theme.highlight} 100%)`,
-            boxShadow: `0 4px 12px ${theme.primary}30`
-          }}
-        >
-          <Icon style={{ color: theme.text }} size={24} />
+      <div className="flex items-start justify-between mb-4">
+        <h3 className="text-xs font-semibold tracking-wide uppercase" style={{ color: theme.accent }}>{title}</h3>
+        <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: theme.surface }}>
+          <Icon style={{ color: theme.text }} size={18} />
         </div>
       </div>
 
-      <div className="relative z-10">
-        <p
-          className={`text-3xl font-bold whitespace-nowrap overflow-hidden text-ellipsis mb-3 transition-colors duration-300`}
-          style={{ color: valueColor }}
-        >
+      <div className="flex items-end justify-between gap-2">
+        <p className="text-2xl font-bold whitespace-nowrap overflow-hidden text-ellipsis" style={{ color: valueColor || theme.text }}>
           {value}
         </p>
-        <div className="flex items-center space-x-2">
-          <div className="transition-transform duration-300 group-hover:scale-110">
-            {getTrendIcon(trend)}
-          </div>
-          <span
-            className={`text-sm font-medium transition-colors duration-300`}
-            style={{ color: getTrendColor(trend) }}
-          >
-            {formatTrend(trend)} dari periode lalu
-          </span>
-        </div>
+        {spark && <Sparkline data={spark} color={sparkColor || theme.accent} />}
       </div>
 
-      {/* Enhanced pulse animation for positive trends */}
-      {trend > 0 && (
-        <div
-          className="absolute inset-0 rounded-2xl animate-pulse opacity-10"
-          style={{
-            background: `linear-gradient(45deg, ${valueColor}20, transparent)`,
-            animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'
-          }}
-        />
-      )}
-
-      {/* Floating particles effect for premium themes */}
-      {theme.name && ['Midnight Gold', 'Imperial Purple', 'Cosmic Fusion'].includes(theme.name) && (
-        <div className="absolute inset-0 overflow-hidden rounded-2xl">
-          {[...Array(3)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white rounded-full opacity-20 animate-ping"
-              style={{
-                top: `${20 + i * 30}%`,
-                left: `${10 + i * 30}%`,
-                animationDelay: `${i * 0.5}s`,
-                animationDuration: '3s'
-              }}
-            />
-          ))}
-        </div>
-      )}
+      <div className="flex items-center gap-1.5 mt-2">
+        <TrendIcon size={14} style={{ color: trendColor }} />
+        <span className="text-xs font-medium" style={{ color: trendColor }}>
+          {hasTrend ? `${trendLabel} dari periode lalu` : 'Belum ada pembanding'}
+        </span>
+      </div>
     </div>
   );
 };

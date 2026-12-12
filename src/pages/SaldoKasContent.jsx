@@ -171,7 +171,7 @@ const SaldoKasContent = ({ theme, financialSummary }) => {
                 <div
                   className="text-3xl font-bold whitespace-nowrap overflow-hidden text-ellipsis"
                   style={{
-                    color: theme?.accent || '#60a5fa',
+                    color: theme?.accent || '#10B981',
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
                   }}
                 >
@@ -192,13 +192,12 @@ const SaldoKasContent = ({ theme, financialSummary }) => {
           <div className="w-44 sm:w-56 md:w-72 h-20">
             <ResponsiveContainer width="100%" height="100%">
               <RechartsLineChart data={sparkData}>
-                <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
+                <CartesianGrid stroke={theme?.special || '#27272A'} vertical={false} />
                 <Tooltip
                   contentStyle={{
-                    background: 'rgba(15,23,42,0.92)',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    background: theme?.surfaceElevated || theme?.secondary,
+                    border: `1px solid ${theme?.special || '#27272A'}`,
                     color: theme?.text,
-                    backdropFilter: 'blur(8px)',
                   }}
                   labelStyle={{ color: theme?.accent }}
                   formatter={(value) => [formatCompactRupiah(value), 'Saldo']}
@@ -206,7 +205,7 @@ const SaldoKasContent = ({ theme, financialSummary }) => {
                 <Line
                   type="monotone"
                   dataKey="value"
-                  stroke={theme?.accent || '#60a5fa'}
+                  stroke={theme?.accent || '#10B981'}
                   strokeWidth={2}
                   dot={false}
                 />
@@ -267,7 +266,7 @@ const SaldoKasContent = ({ theme, financialSummary }) => {
                 <span
                   className="text-sm font-bold"
                   style={{
-                    color: theme?.accent || '#60a5fa',
+                    color: theme?.accent || '#10B981',
                     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
                   }}
                 >
